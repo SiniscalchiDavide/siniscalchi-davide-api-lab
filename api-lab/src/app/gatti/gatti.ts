@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CatService, CatFact } from '../services/cat-service';
 
 @Component({
@@ -9,18 +9,31 @@ import { CatService, CatFact } from '../services/cat-service';
 })
 export class Gatti {
   private readonly catService = inject(CatService);
+
   readonly fatto = signal<CatFact | null>(null);
   readonly loading = signal(false);
   readonly errore = signal<string | null>(null);
+  readonly cronologia = signal<CatFact[]>([]);
+
+  readonly lunghezzaMedia = computed(() => {
+    const lista = this.cronologia();
+    if (lista.length === 0) return 0;
+    const somma = lista.reduce((acc, item) => acc + item.length, 0);
+    return Math.round(somma / lista.length);
+  });
+
   constructor() {
     this.nuovoFatto();
   }
+
   nuovoFatto(): void {
     this.loading.set(true);
     this.errore.set(null);
+
     this.catService.getFact().subscribe({
       next: (dati) => {
         this.fatto.set(dati);
+        this.cronologia.update((l) => [dati, ...l].slice(0, 5));
         this.loading.set(false);
       },
       error: (err) => {

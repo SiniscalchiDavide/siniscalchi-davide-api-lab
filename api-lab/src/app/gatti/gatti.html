@@ -16,3 +16,19 @@
 <button class="btn btn-primary mt-3" (click)="nuovoFatto()" [disabled]="loading()">
     Nuovo fatto
 </button>
+@if (cronologia().length > 0) {
+  <div class="mt-4">
+    <h2 class="h5">
+      Ultimi {{ cronologia().length }} fatti
+      <span class="badge text-bg-info">Media: {{ lunghezzaMedia() }} caratteri</span>
+    </h2>
+    <ul class="list-group">
+      @for (f of cronologia(); track $index) {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ f.fact }}</span>
+          <span class="badge text-bg-secondary ms-2">{{ f.length }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}
